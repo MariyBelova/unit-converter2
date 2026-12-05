@@ -1,0 +1,6 @@
+openjdk version "18.0.1.1" 2022-04-22
+OpenJDK Runtime Environment (build 18.0.1.1+2-6)
+OpenJDK 64-Bit Server VM (build 18.0.1.1+2-6, mixed mode, sharing)
+javac 18.0.1.1
+Команда компиляции: javac --release 17 -encoding UTF-8 Converter.java
+Команда запуска: java -Dstdout.encoding=UTF-8 -cp . Converter
