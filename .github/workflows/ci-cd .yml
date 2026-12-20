@@ -58,7 +58,7 @@ jobs:
 
       # SCA: анализ зависимостей pom.xml на известные уязвимости
       - name: Trivy SCA (dependencies)
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -150,7 +150,7 @@ jobs:
       # Бонус: сканирование самого опубликованного образа
       - name: Trivy image scan (bonus)
         continue-on-error: true
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}:${{ env.VERSION }}
           format: table
