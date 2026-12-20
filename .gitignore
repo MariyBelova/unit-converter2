@@ -3,6 +3,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
+e2e-results.txt
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
@@ -39,5 +40,4 @@ build/
 .DS_StoreConverter.class
 Converter.class
 .idea/
-.idea/
-.idea/
+

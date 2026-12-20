@@ -1,0 +1,56 @@
+---
+- name: Deploy unit-converter2 from GHCR
+  hosts: app
+  become: true
+
+  vars:
+    image_name: ghcr.io/mariybelova/unit-converter2
+    image_tag: "1.1.0"
+    container_name: unit-converter2
+
+  tasks:
+    # Модулям community.docker на целевой машине нужен Docker SDK для Python.
+    # Идемпотентно: повторный запуск не переустанавливает пакет.
+    - name: Ensure Docker SDK for Python is present
+      ansible.builtin.apt:
+        name: python3-docker
+        state: present
+        update_cache: true
+      when: ansible_facts['pkg_mgr'] == 'apt'
+
+    # Скачиваем опубликованный образ. force_source нужен, чтобы при
+    # повторном деплое той же версии подтянуть свежий дайджест;
+    # операцию скачивания не считаем изменением конфигурации.
+    - name: Pull published image
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        tag: "{{ image_tag }}"
+        source: pull
+        force_source: true
+      changed_when: false
+
+    # Контейнер запускается с открытым stdin (interactive), иначе
+    # приложение с Scanner сразу завершится. Параметры контейнера
+    # сравниваются по конфигурации: повторный запуск той же версии
+    # не пересоздаёт контейнер (идемпотентность).
+    - name: Run (or update) application container
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}:{{ image_tag }}"
+        state: started
+        interactive: true
+        restart_policy: unless-stopped
+
+    # Контрольная проверка: второй экземпляр приложения внутри
+    # работающего контейнера выполняет перевод 5 m -> km (0.01 km).
+    - name: Smoke test — conversion inside running container
+      ansible.builtin.command: >
+        docker exec -i {{ container_name }}
+        sh -c "printf '2\nm\nkm\n5\n' | java -jar app.jar"
+      register: smoke
+      changed_when: false
+
+    - name: Assert smoke test result
+      ansible.builtin.assert:
+        that: "'0.01 km' in smoke.stdout"
+        success_msg: "Приложение на сервере отвечает корректно"

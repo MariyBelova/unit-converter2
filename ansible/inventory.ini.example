@@ -1,0 +1,7 @@
+# Шаблон inventory. В репозиторий НЕ класть реальный адрес сервера:
+# боевой файл inventory.ini генерируется в пайплайне из секретов
+# SERVER_HOST и SSH_USER.
+#
+# Формат для ручного запуска:
+[app]
+server ansible_host=<SERVER_IP> ansible_user=<SSH_USER>
