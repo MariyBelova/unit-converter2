@@ -168,6 +168,7 @@ jobs:
   deploy:
     name: Deploy to server (Ansible)
     needs: build-push
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
